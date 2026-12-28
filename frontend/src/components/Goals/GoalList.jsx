@@ -22,11 +22,11 @@ export const GoalList = () => {
   const getDaysRemaining = (deadlineDate) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const target = new Date(deadlineDate);
+    const target = new Date(`${deadlineDate}T00:00:00`);
     target.setHours(0, 0, 0, 0);
     
     const diffTime = target.getTime() - today.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
     
     if (diffDays < 0) return 'Vencida';
     if (diffDays === 0) return 'Hoy';

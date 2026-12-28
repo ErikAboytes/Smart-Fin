@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { todayISO } from '../../utils/date';
 import { useFinance } from '../../context/FinanceContext';
 import { Card, CardTitle } from '../ui/Card';
 import { Button } from '../ui/Button';
@@ -80,7 +81,7 @@ export const GoalForm = () => {
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
             required
-            min={new Date().toISOString().split('T')[0]}
+            min={todayISO()}
             className="w-full bg-slate-900 border border-dark-border focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm text-dark-text outline-none transition-all duration-200"
           />
         </div>

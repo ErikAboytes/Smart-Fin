@@ -153,7 +153,7 @@ const getConsumptionPatterns = async (req, res) => {
     const recurringQuery = `
       SELECT COUNT(*) as count, SUM(amount) as total
       FROM recurring_transactions
-      WHERE is_active = true
+      WHERE is_active = true AND type = 'expense'
     `;
     const recurringResult = await db.query(recurringQuery);
     const recurringCount = parseInt(recurringResult.rows[0].count || 0);

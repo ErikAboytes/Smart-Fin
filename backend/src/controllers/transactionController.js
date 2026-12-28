@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const { isValidAmount } = require('../utils/validation');
 
 // Obtener todas las transacciones ordenadas por fecha descendente
 const getTransactions = async (req, res) => {
@@ -29,6 +30,10 @@ const createTransaction = async (req, res) => {
     return res.status(400).json({ error: 'El tipo debe ser income (ingreso) o expense (egreso).' });
   }
 
+  if (!isValidAmount(amount)) {
+    return res.status(400).json({ error: 'El monto debe ser un número mayor a cero.' });
+  }
+
   try {
     const query = `
       INSERT INTO transactions (description, amount, type, category_id, date)
@@ -36,7 +41,7 @@ const createTransaction = async (req, res) => {
       RETURNING *
     `;
     const params = [description, amount, type, category_id || null, date || null];
-    const { rows } = await db.query(query);
+    const { rows } = await db.query(query, params);
     
     // Obtener la transacción recién creada con los datos de su categoría para la UI
     const fetchCreatedQuery = `

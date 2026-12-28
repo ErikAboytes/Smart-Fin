@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { todayISO } from '../../utils/date';
 import { useFinance } from '../../context/FinanceContext';
 import { PlusCircle, Trash2, Home, Utensils, Car, Zap, Tv, Gamepad2, Briefcase, TrendingUp, HeartPulse, GraduationCap, HelpCircle } from 'lucide-react';
 import { Card, CardTitle } from '../ui/Card';
@@ -27,7 +28,7 @@ export const TransactionList = () => {
   const [amount, setAmount] = useState('');
   const [type, setType] = useState('expense');
   const [categoryId, setCategoryId] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(todayISO());
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {

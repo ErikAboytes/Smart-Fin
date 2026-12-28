@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const { isValidAmount } = require('../utils/validation');
 
 // Obtener todas las metas de ahorro con su progreso calculado en tiempo real
 const getGoals = async (req, res) => {
@@ -25,6 +26,10 @@ const createGoal = async (req, res) => {
     return res.status(400).json({ error: 'Nombre, monto objetivo y fecha límite son requeridos.' });
   }
 
+  if (!isValidAmount(target_amount)) {
+    return res.status(400).json({ error: 'El monto objetivo debe ser un número mayor a cero.' });
+  }
+
   try {
     const query = `
       INSERT INTO savings_goals (name, target_amount, current_amount, deadline)
@@ -44,7 +49,7 @@ const addDeposit = async (req, res) => {
   const { id } = req.params;
   const { amount } = req.body;
 
-  if (!amount || parseFloat(amount) <= 0) {
+  if (!isValidAmount(amount)) {
     return res.status(400).json({ error: 'El monto del depósito debe ser mayor a cero.' });
   }
 
@@ -72,7 +77,7 @@ const addDeposit = async (req, res) => {
       `UPDATE savings_goals 
        SET current_amount = current_amount + $1, updated_at = CURRENT_TIMESTAMP 
        WHERE id = $2 
-       RETURNING *, ROUND(((current_amount + $1) / target_amount) * 100, 2) as progress_percentage`,
+       RETURNING *, ROUND((current_amount / target_amount) * 100, 2) as progress_percentage`,
       [amount, id]
     );
 

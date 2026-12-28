@@ -50,7 +50,7 @@ export const PatternInsights = () => {
         </div>
       ) : insights.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center text-center p-6 min-h-[200px]">
-          <p className="text-sm text-dark-muted">Reopilando información...</p>
+          <p className="text-sm text-dark-muted">Recopilando información...</p>
           <p className="text-xs text-dark-muted/60 mt-1">Registra más movimientos para que el sistema analice tus hábitos financieros.</p>
         </div>
       ) : (

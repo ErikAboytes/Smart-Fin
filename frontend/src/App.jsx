@@ -188,7 +188,7 @@ const MainLayout = () => {
 
         {/* Footer Sidebar */}
         <div className="p-4 border-t border-dark-border/40 text-center">
-          <p className="text-[10px] text-dark-muted/80 font-medium">Smart Fin v1.0.0 • Premium Edition</p>
+          <p className="text-[10px] text-dark-muted/80 font-medium">Smart Fin v1.0.0</p>
         </div>
       </aside>
 
