@@ -43,24 +43,27 @@ const processRecurringForDate = async (dateToProcess = new Date()) => {
 
     // 2. Iterar y procesar cada plantilla
     for (const template of templates) {
-      // Verificar si ya fue procesada en este mes
-      if (template.last_processed_date) {
-        const lastProcessed = new Date(template.last_processed_date);
-        if (
-          lastProcessed.getFullYear() === year &&
-          lastProcessed.getMonth() + 1 === month
-        ) {
-          console.log(`⏭️ [Cron Job] La transacción "${template.description}" ya fue procesada este mes (${lastProcessed.toISOString().split('T')[0]}). Omitiendo.`);
-          continue;
-        }
-      }
-
       // Procesar transacción individual bajo SQL Transaction
       const client = await db.pool.connect();
       try {
         await client.query('BEGIN');
 
-        // A. Insertar en transacciones reales
+        // A. Apartar la plantilla para este mes. Si otra ejecución ya la cobró, no devuelve filas;
+        //    así el proceso puede repetirse o correr en paralelo sin duplicar movimientos.
+        const { rowCount: claimed } = await client.query(
+          `UPDATE recurring_transactions
+           SET last_processed_date = $1::date
+           WHERE id = $2
+             AND to_char(last_processed_date, 'YYYY-MM') IS DISTINCT FROM to_char($1::date, 'YYYY-MM')`,
+          [dateStr, template.id]
+        );
+        if (claimed === 0) {
+          await client.query('ROLLBACK');
+          console.log(`⏭️ [Cron Job] La transacción "${template.description}" ya fue procesada este mes. Omitiendo.`);
+          continue;
+        }
+
+        // B. Insertar en transacciones reales
         const insertTxQuery = `
           INSERT INTO transactions (description, amount, type, category_id, date)
           VALUES ($1, $2, $3, $4, $5)
@@ -73,14 +76,6 @@ const processRecurringForDate = async (dateToProcess = new Date()) => {
           template.category_id,
           dateStr
         ]);
-
-        // B. Actualizar fecha de último procesamiento en la plantilla
-        const updateTemplateQuery = `
-          UPDATE recurring_transactions 
-          SET last_processed_date = $1 
-          WHERE id = $2
-        `;
-        await client.query(updateTemplateQuery, [dateStr, template.id]);
 
         // C. Registrar log de éxito
         const insertLogQuery = `

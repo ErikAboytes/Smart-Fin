@@ -1,4 +1,17 @@
 const db = require('../config/database');
+const { isValidAmount } = require('../utils/validation');
+
+// Plantilla con los datos de su categoría, como la espera la interfaz
+const findRecurring = async (id) => {
+  const { rows } = await db.query(
+    `SELECT r.*, c.name as category_name, c.color as category_color, c.icon as category_icon
+     FROM recurring_transactions r
+     LEFT JOIN categories c ON r.category_id = c.id
+     WHERE r.id = $1`,
+    [id]
+  );
+  return rows[0];
+};
 
 // Obtener todas las transacciones recurrentes programadas
 const getRecurring = async (req, res) => {
@@ -25,8 +38,16 @@ const createRecurring = async (req, res) => {
     return res.status(400).json({ error: 'Descripción, monto, tipo y día del mes son requeridos.' });
   }
 
-  const day = parseInt(day_of_month);
-  if (day < 1 || day > 31) {
+  if (type !== 'income' && type !== 'expense') {
+    return res.status(400).json({ error: 'El tipo debe ser income (ingreso) o expense (egreso).' });
+  }
+
+  if (!isValidAmount(amount)) {
+    return res.status(400).json({ error: 'El monto debe ser un número mayor a cero.' });
+  }
+
+  const day = Number(day_of_month);
+  if (!Number.isInteger(day) || day < 1 || day > 31) {
     return res.status(400).json({ error: 'El día del mes debe estar entre 1 y 31.' });
   }
 
@@ -38,15 +59,7 @@ const createRecurring = async (req, res) => {
     `;
     const { rows } = await db.query(query, [description, amount, type, category_id || null, day]);
     
-    const fetchCreatedQuery = `
-      SELECT r.*, c.name as category_name, c.color as category_color, c.icon as category_icon
-      FROM recurring_transactions r
-      LEFT JOIN categories c ON r.category_id = c.id
-      WHERE r.id = $1
-    `;
-    const createdRec = await db.query(fetchCreatedQuery, [rows[0].id]);
-
-    res.status(201).json(createdRec.rows[0]);
+    res.status(201).json(await findRecurring(rows[0].id));
   } catch (error) {
     console.error('Error al crear transacción recurrente:', error);
     res.status(500).json({ error: 'Error al programar la transacción recurrente.' });
@@ -73,7 +86,7 @@ const toggleRecurring = async (req, res) => {
     if (rows.length === 0) {
       return res.status(404).json({ error: 'Transacción recurrente no encontrada.' });
     }
-    res.json(rows[0]);
+    res.json(await findRecurring(rows[0].id));
   } catch (error) {
     console.error('Error al actualizar transacción recurrente:', error);
     res.status(500).json({ error: 'Error al actualizar el estado de la transacción.' });

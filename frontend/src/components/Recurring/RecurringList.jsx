@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { todayISO } from '../../utils/date';
 import { useFinance } from '../../context/FinanceContext';
 import { Trash2, Play, ToggleLeft, ToggleRight, ShieldAlert, History, Calendar, CheckCircle2, XCircle, Settings } from 'lucide-react';
 import { Card, CardTitle } from '../ui/Card';
@@ -7,7 +8,7 @@ import { Button } from '../ui/Button';
 export const RecurringList = () => {
   const { recurring, recurringLogs, toggleRecurring, deleteRecurring, triggerCron } = useFinance();
   const [triggering, setTriggering] = useState(false);
-  const [testDate, setTestDate] = useState(new Date().toISOString().split('T')[0]);
+  const [testDate, setTestDate] = useState(todayISO());
 
   const formatCurrency = (val) => {
     return new Intl.NumberFormat('es-MX', {
